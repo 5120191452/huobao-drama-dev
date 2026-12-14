@@ -18,6 +18,12 @@ export interface AIConfig {
   temperature?: number | null
   /** 单通道最大并发任务数（可选，存于 settings JSON 的 max_concurrency） */
   maxConcurrency?: number | null
+  /** ComfyUI 工作流（API 格式 JSON，存于 settings JSON 的 comfy_workflow） */
+  workflow?: string | null
+  /** ComfyUI 工作流显示名 */
+  workflowName?: string | null
+  /** ComfyUI 画布目标像素量（百万像素） */
+  megapixels?: number | null
 }
 
 /** 从 settings JSON 解析 temperature；非法值一律视为未设置 */
@@ -47,7 +53,36 @@ export function parseConfigMaxConcurrency(settingsRaw: string | null | undefined
 export const officialProviders: Record<ServiceType, readonly string[]> = {
   text: ['openai', 'gemini', 'anthropic', 'volcengine'],
   image: ['openai', 'gemini', 'volcengine'],
-  video: ['volcengine', 'minimax', 'aliyun'],
+  video: ['volcengine', 'minimax', 'aliyun', 'comfyui'],
+}
+
+export interface ComfySettings {
+  workflow: string | null
+  workflowName: string | null
+  megapixels: number | null
+}
+
+/** 从 settings JSON 解析 ComfyUI 工作流配置；缺省值交给适配器处理 */
+export function parseConfigComfySettings(settingsRaw: string | null | undefined): ComfySettings {
+  const empty: ComfySettings = { workflow: null, workflowName: null, megapixels: null }
+  if (!settingsRaw) return empty
+  try {
+    const parsed = JSON.parse(settingsRaw)
+    const workflow = typeof parsed?.comfy_workflow === 'string' && parsed.comfy_workflow.trim()
+      ? parsed.comfy_workflow
+      : null
+    const workflowName = typeof parsed?.comfy_workflow_name === 'string' && parsed.comfy_workflow_name.trim()
+      ? parsed.comfy_workflow_name
+      : null
+    const mp = Number(parsed?.comfy_megapixels)
+    return {
+      workflow,
+      workflowName,
+      megapixels: Number.isFinite(mp) && mp > 0 && mp <= 16 ? mp : null,
+    }
+  } catch {
+    return empty
+  }
 }
 
 export function isOfficialProvider(serviceType?: string | null, provider?: string | null): boolean {
@@ -110,6 +145,7 @@ export async function getActiveConfig(serviceType: ServiceType): Promise<AIConfi
     model: models[0] || '',
     temperature: parseConfigTemperature(active.settings),
     maxConcurrency: parseConfigMaxConcurrency(active.settings),
+    ...parseConfigComfySettings(active.settings),
   }
 }
 
@@ -165,5 +201,6 @@ export async function getConfigById(id: number): Promise<AIConfig | null> {
     model: models[0] || '',
     temperature: parseConfigTemperature(row.settings),
     maxConcurrency: parseConfigMaxConcurrency(row.settings),
+    ...parseConfigComfySettings(row.settings),
   }
 }

@@ -7,7 +7,7 @@ import { signPublicStaticUrl } from '../middleware/auth.js'
 import { isMediaRelayReady, uploadLocalMediaToRelay } from './media-relay.js'
 
 const MAX_BYTES = 15 * 1024 * 1024
-const INLINE_PROVIDERS = new Set(['volcengine', 'minimax'])
+const INLINE_PROVIDERS = new Set(['volcengine', 'minimax', 'comfyui'])
 
 function localAudioPath(url: string): string | null {
   if (!/^\/?static\//.test(url)) return null
@@ -19,7 +19,7 @@ function localAudioPath(url: string): string | null {
 function assertPublicOrRelayAudioAvailable() {
   const base = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '')
   if (/^https?:\/\//.test(base) || isMediaRelayReady()) return
-  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3。')
+  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3 / ComfyUI。')
 }
 
 async function resolvePublicOrRelayedAudioUrl(url: string): Promise<string> {
@@ -30,7 +30,7 @@ async function resolvePublicOrRelayedAudioUrl(url: string): Promise<string> {
   if (isMediaRelayReady()) {
     return uploadLocalMediaToRelay(url)
   }
-  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3。')
+  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3 / ComfyUI。')
 }
 
 /** Validate before creating a paid task. M4A/AAC samples are converted without trimming the voice. */

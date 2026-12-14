@@ -425,7 +425,20 @@
       "reachable": "端点已响应",
       "unreachable": "端点未通过测试",
       "providerRequired": "选择服务商",
-      "tempInvalid": "Temperature 需为 0~2 的数字"
+      "tempInvalid": "Temperature 需为 0~2 的数字",
+      "comfyWorkflow": "工作流 JSON",
+      "comfyWorkflowNamePlaceholder": "工作流名称（仅展示）",
+      "comfyImport": "导入 JSON",
+      "comfyFormat": "格式化",
+      "comfyImportOk": "工作流已导入",
+      "comfyFormatted": "JSON 已格式化",
+      "comfyInvalidJson": "工作流 JSON 无效",
+      "comfyWorkflowRequired": "请导入或粘贴工作流 JSON",
+      "comfyWorkflowHint": "占位符：${prompt}、${image_1}…${image_9}、${video_1}…${video_3}、${audio_1}…${audio_3}、${width}、${height}、${duration}、${seed}；未使用的图片/视频/音频槽位会自动移除（参考视频用 LoadVideo 的 file 字段）。火宝的 @图片N、音色参考音频N 在 MiniMax H3 工作流中会转换为 <Picture N>、<Audio N>，其他工作流只保留角色名。",
+      "comfyWorkflowPlaceholder": "粘贴 ComfyUI「导出（API）」格式的 JSON",
+      "comfyMegapixels": "画布像素量（MP）",
+      "comfyMegapixelsHint": "按项目画幅自动计算宽高并 32 对齐，默认 0.7",
+      "comfyMegapixelsInvalid": "画布像素量需为 0~16 的数字"
     },
     "styleDialog": {
       "editTitle": "编辑风格预设",

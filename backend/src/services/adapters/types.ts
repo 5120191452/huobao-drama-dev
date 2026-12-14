@@ -48,7 +48,8 @@ export interface ImageProviderAdapter {
 export interface VideoProviderAdapter {
   provider: string
 
-  buildGenerateRequest(config: AIConfig, record: VideoGenerationRecord): ProviderRequest
+  /** ComfyUI 等工作流型厂商需要先上传参考素材，允许返回 Promise */
+  buildGenerateRequest(config: AIConfig, record: VideoGenerationRecord): ProviderRequest | Promise<ProviderRequest>
 
   parseGenerateResponse(result: any): VideoGenResponse
 
@@ -81,6 +82,12 @@ export interface AIConfig {
   model: string
   temperature?: number | null
   maxConcurrency?: number | null
+  /** ComfyUI 工作流（API 格式 JSON 字符串，模板占位符见 comfyui-video.ts） */
+  workflow?: string | null
+  /** ComfyUI 工作流显示名 */
+  workflowName?: string | null
+  /** ComfyUI 画布目标像素量（百万像素），用于按项目画幅计算宽高 */
+  megapixels?: number | null
 }
 
 export interface ImageGenerationRecord {

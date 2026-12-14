@@ -623,6 +623,32 @@
             </div>
             <span class="field-hint">{{ t('settings.cfg.modelsHint') }}</span>
           </div>
+          <template v-if="cfgForm.provider === 'comfyui'">
+            <div class="field">
+              <span class="field-label">{{ t('settings.cfg.comfyWorkflow') }}</span>
+              <div class="model-add-row">
+                <input v-model="cfgForm.comfy_workflow_name" class="input" :placeholder="t('settings.cfg.comfyWorkflowNamePlaceholder')" />
+                <label class="btn btn-sm workflow-file-btn">
+                  {{ t('settings.cfg.comfyImport') }}
+                  <input type="file" accept=".json,application/json" class="workflow-file-input" @change="onWorkflowFileChange" />
+                </label>
+                <button type="button" class="btn btn-sm" :disabled="!cfgForm.comfy_workflow.trim()" @click="formatWorkflowJson">{{ t('settings.cfg.comfyFormat') }}</button>
+              </div>
+              <textarea
+                v-model="cfgForm.comfy_workflow"
+                class="input mono workflow-json"
+                rows="10"
+                spellcheck="false"
+                :placeholder="t('settings.cfg.comfyWorkflowPlaceholder')"
+              />
+              <span class="field-hint">{{ t('settings.cfg.comfyWorkflowHint') }}</span>
+            </div>
+            <label class="field">
+              <span class="field-label">{{ t('settings.cfg.comfyMegapixels') }}</span>
+              <input v-model.number="cfgForm.comfy_megapixels" class="input" type="number" step="0.1" min="0.1" max="16" placeholder="0.7" />
+              <span class="field-hint">{{ t('settings.cfg.comfyMegapixelsHint') }}</span>
+            </label>
+          </template>
           <label v-if="cfgForm.service_type === 'text'" class="field">
             <span class="field-label">Temperature <span class="dim">({{ t('settings.cfg.tempHint') }})</span></span>
             <input v-model="cfgForm.temperature" class="input" type="number" step="0.1" min="0" max="2" :placeholder="t('settings.cfg.tempPlaceholder')" />
@@ -818,7 +844,7 @@ function selectHuobaoRegion(region) {
   huobaoRegionTouched.value = true
 }
 const huobaoSiteUrl = computed(() => `https://api.firemux.${huobaoRegion.value}`)
-const cfgForm = reactive({ name: '', provider: '', api_key: '', base_url: '', models: [], service_type: 'text', priority: 0, temperature: '' })
+const cfgForm = reactive({ name: '', provider: '', api_key: '', base_url: '', models: [], service_type: 'text', priority: 0, temperature: '', comfy_workflow: '', comfy_workflow_name: '', comfy_megapixels: 0.7 })
 // 模型标签编辑器：首位即默认模型；输入框支持回车添加、逗号/换行批量粘贴
 const modelInput = ref('')
 function addModel() {
@@ -846,7 +872,7 @@ const serviceTypes = computed(() => [
   { type: 'image', label: t('common.serviceType.image') },
   { type: 'video', label: t('common.serviceType.video') },
 ])
-const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun']
+const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun', 'comfyui']
 const providerSelectOptions = computed(() => providers.map(p => ({ label: p, value: p })))
 const serviceMeta = computed(() => ({
   text: { label: t('common.serviceType.text'), desc: t('settings.ai.meta.text') },
@@ -903,6 +929,11 @@ const providerPresets = {
       label: '阿里云百炼 Wan 3.0',
       baseUrl: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com',
       models: ['wan3.0-video', 'wan3.0-video-prime'],
+    },
+    comfyui: {
+      label: 'ComfyUI 本地工作流',
+      baseUrl: 'http://127.0.0.1:8188',
+      models: ['minimax_h3_r2v'],
     },
   },
 }
@@ -1116,7 +1147,7 @@ async function applyHuobaoQuickConfig() {
 function startAddCfg(t) {
   cfgEditId.value = null
   cfgTestResult.value = null
-  Object.assign(cfgForm, { name: '', provider: '', api_key: '', api_key_masked: '', base_url: '', models: [], service_type: t, priority: 0, temperature: '' })
+  Object.assign(cfgForm, { name: '', provider: '', api_key: '', api_key_masked: '', base_url: '', models: [], service_type: t, priority: 0, temperature: '', comfy_workflow: '', comfy_workflow_name: '', comfy_megapixels: 0.7 })
   const firstPreset = presetsByType(t)[0]
   if (firstPreset) applyProviderPreset(t, firstPreset.provider)
   cfgDialog.value = true
@@ -1134,6 +1165,9 @@ function startEditCfg(c) {
     service_type: c.service_type,
     priority: c.priority ?? 0,
     temperature: c.temperature ?? '',
+    comfy_workflow: c.comfy_workflow || '',
+    comfy_workflow_name: c.comfy_workflow_name || '',
+    comfy_megapixels: c.comfy_megapixels ?? 0.7,
   })
   cfgDialog.value = true
 }
@@ -1177,11 +1211,61 @@ async function saveCfg() {
   if (temperature !== null && (!Number.isFinite(temperature) || temperature < 0 || temperature > 2)) {
     toast.warning(t('settings.cfg.tempInvalid')); return
   }
+  const isComfy = cfgForm.provider === 'comfyui'
+  const megapixels = cfgForm.comfy_megapixels === '' || cfgForm.comfy_megapixels === null ? null : Number(cfgForm.comfy_megapixels)
+  if (isComfy) {
+    if (!cfgForm.comfy_workflow.trim()) { toast.warning(t('settings.cfg.comfyWorkflowRequired')); return }
+    try {
+      const parsed = JSON.parse(cfgForm.comfy_workflow)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    } catch {
+      toast.warning(t('settings.cfg.comfyInvalidJson')); return
+    }
+    if (megapixels !== null && (!Number.isFinite(megapixels) || megapixels <= 0 || megapixels > 16)) {
+      toast.warning(t('settings.cfg.comfyMegapixelsInvalid')); return
+    }
+  }
+  const comfyPayload = isComfy
+    ? { comfy_workflow: cfgForm.comfy_workflow.trim(), comfy_workflow_name: cfgForm.comfy_workflow_name.trim(), comfy_megapixels: megapixels }
+    : {}
   try {
-    if (cfgEditId.value) await aiConfigAPI.update(cfgEditId.value, { name: cfgForm.name, provider: cfgForm.provider, api_key: cfgForm.api_key, base_url: cfgForm.base_url, model: models, priority: cfgForm.priority, temperature })
-    else await aiConfigAPI.create({ service_type: cfgForm.service_type, provider: cfgForm.provider, name: cfgForm.name || `${cfgForm.provider}-${cfgForm.service_type}`, api_key: cfgForm.api_key, base_url: cfgForm.base_url, model: models, priority: cfgForm.priority, temperature })
+    if (cfgEditId.value) await aiConfigAPI.update(cfgEditId.value, { name: cfgForm.name, provider: cfgForm.provider, api_key: cfgForm.api_key, base_url: cfgForm.base_url, model: models, priority: cfgForm.priority, temperature, ...comfyPayload })
+    else await aiConfigAPI.create({ service_type: cfgForm.service_type, provider: cfgForm.provider, name: cfgForm.name || `${cfgForm.provider}-${cfgForm.service_type}`, api_key: cfgForm.api_key, base_url: cfgForm.base_url, model: models, priority: cfgForm.priority, temperature, ...comfyPayload })
     cfgDialog.value = false; toast.success(t('common.saved')); loadCfgs()
   } catch (e) { toastError(e) }
+}
+
+/** 导入 ComfyUI「导出（API）」格式的工作流 JSON 文件 */
+function onWorkflowFileChange(e) {
+  const input = e.target
+  const file = input.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''))
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+      cfgForm.comfy_workflow = JSON.stringify(parsed, null, 2)
+      if (!cfgForm.comfy_workflow_name) cfgForm.comfy_workflow_name = file.name.replace(/\.json$/i, '')
+      toast.success(t('settings.cfg.comfyImportOk'))
+    } catch {
+      toast.error(t('settings.cfg.comfyInvalidJson'))
+    }
+  }
+  reader.readAsText(file)
+  input.value = ''
+}
+
+/** 格式化工作流 JSON，方便手工改占位符 */
+function formatWorkflowJson() {
+  try {
+    const parsed = JSON.parse(cfgForm.comfy_workflow)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    cfgForm.comfy_workflow = JSON.stringify(parsed, null, 2)
+    toast.success(t('settings.cfg.comfyFormatted'))
+  } catch {
+    toast.error(t('settings.cfg.comfyInvalidJson'))
+  }
 }
 
 // ===== Agent Configs =====
@@ -1999,6 +2083,17 @@ onBeforeUnmount(stopUsagePoll)
 .model-chip-x:hover { color: var(--error); background: var(--bg-3); }
 .model-add-row { display: flex; gap: 8px; }
 .model-add-row .input { flex: 1; }
+.workflow-file-btn { position: relative; overflow: hidden; white-space: nowrap; }
+.workflow-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.workflow-json {
+  width: 100%;
+  min-height: 180px;
+  margin-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
 
 /* Manual Provider Templates */
 .setup-panel { padding: 20px 24px; margin-bottom: 18px; border-radius: 24px; }

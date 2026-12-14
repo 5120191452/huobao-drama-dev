@@ -315,7 +315,7 @@ async function processTask(id: number, config: AIConfig) {
     if (type === 'image') {
       const adapter = getImageAdapter(config.provider)
       const resolvedReferenceImages = await normalizeReferenceImages(params.referenceImages)
-      ;({ url, method, headers, body } = adapter.buildGenerateRequest(config, {
+      ;({ url, method, headers, body } = await adapter.buildGenerateRequest(config, {
         id: record.id,
         model: record.model,
         prompt: record.prompt,
@@ -333,7 +333,7 @@ async function processTask(id: number, config: AIConfig) {
       const resolvedReferenceVideoUrls = await resolvePublicMediaUrls(params.referenceVideoUrls, 'video')
       const resolvedReferenceAudioUrls = await resolveReferenceAudioUrls(params.referenceAudioUrls, config.provider)
       const resolvedReferenceFileUrl = await resolvePublicMediaUrl(params.referenceFileUrl, 'file')
-      ;({ url, method, headers, body } = adapter.buildGenerateRequest(config, {
+      ;({ url, method, headers, body } = await adapter.buildGenerateRequest(config, {
         id: record.id,
         model: record.model,
         prompt: record.prompt,
@@ -549,8 +549,9 @@ async function pollTask(record: SysTaskRecord, config: AIConfig, taskId: string)
             }
           }
         } else if (pollResp.videoUrl) {
-          logTaskSuccess(label, 'poll-complete', { id: record.id, taskId, videoUrl: pollResp.videoUrl })
-          await handleVideoComplete(record, pollResp.videoUrl, pollResp.duration, { rawResult: result, responseHeaders: resp.headers })
+          const videoUrl = resolvePollMediaUrl(pollResp.videoUrl, url)
+          logTaskSuccess(label, 'poll-complete', { id: record.id, taskId, videoUrl })
+          await handleVideoComplete(record, videoUrl, pollResp.duration, { rawResult: result, responseHeaders: resp.headers })
           return
         }
       }
@@ -943,4 +944,14 @@ function normalizeStoredVideoResolution(resolution: string | null | undefined): 
   if (value === '480p' || value === '720p' || value === '1080p') return value
   if (value === '2k') return '2K'
   return undefined
+}
+
+/** 部分厂商（如 ComfyUI）返回相对媒体路径，以轮询请求 URL 为基准补全 origin */
+function resolvePollMediaUrl(mediaUrl: string, pollUrl: string): string {
+  if (/^(https?:|data:|blob:)/i.test(mediaUrl)) return mediaUrl
+  try {
+    return new URL(mediaUrl, pollUrl).toString()
+  } catch {
+    return mediaUrl
+  }
 }

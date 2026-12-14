@@ -425,7 +425,20 @@
       "reachable": "エンドポイントが応答しました",
       "unreachable": "エンドポイントのテストに失敗しました",
       "providerRequired": "プロバイダーを選択してください",
-      "tempInvalid": "Temperature は 0〜2 の数値で入力してください"
+      "tempInvalid": "Temperature は 0〜2 の数値で入力してください",
+      "comfyWorkflow": "ワークフロー JSON",
+      "comfyWorkflowNamePlaceholder": "ワークフロー名（表示のみ）",
+      "comfyImport": "JSON をインポート",
+      "comfyFormat": "整形",
+      "comfyImportOk": "ワークフローを読み込みました",
+      "comfyFormatted": "JSON を整形しました",
+      "comfyInvalidJson": "ワークフロー JSON が無効です",
+      "comfyWorkflowRequired": "ワークフロー JSON をインポートまたは貼り付けてください",
+      "comfyWorkflowHint": "プレースホルダー：${prompt}、${image_1}…${image_9}、${video_1}…${video_3}、${audio_1}…${audio_3}、${width}、${height}、${duration}、${seed}。未使用の画像/動画/音声スロットは自動的に削除されます（参考動画は LoadVideo の file フィールドを使用）。火宝の @图片N、音色参考音频N は MiniMax H3 ワークフローでは <Picture N>、<Audio N> に変換され、それ以外のワークフローではキャラクター名のみ残ります。",
+      "comfyWorkflowPlaceholder": "ComfyUI の「エクスポート（API）」JSON を貼り付け",
+      "comfyMegapixels": "キャンバスのメガピクセル（MP）",
+      "comfyMegapixelsHint": "プロジェクトのアスペクト比に合わせて幅/高さを 32 単位で調整します（既定 0.7）",
+      "comfyMegapixelsInvalid": "メガピクセルは 0〜16 の数値で入力してください"
     },
     "styleDialog": {
       "editTitle": "スタイルプリセットを編集",

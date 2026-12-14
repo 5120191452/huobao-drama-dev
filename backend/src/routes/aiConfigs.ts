@@ -4,7 +4,7 @@ import { db, getInsertId, schema } from '../db/index.js'
 import { success, notFound, created, badRequest, now } from '../utils/response.js'
 import { toSnakeCase } from '../utils/transform.js'
 import { joinProviderUrl } from '../services/adapters/url.js'
-import { isOfficialProvider, parseConfigTemperature } from '../services/ai.js'
+import { isOfficialProvider, parseConfigTemperature, parseConfigComfySettings } from '../services/ai.js'
 import { getFiremuxPricingSnapshot, isFiremuxBaseUrl } from '../services/firemux-pricing.js'
 import { assertSafeProbeUrl, SsrfBlockedError } from '../utils/ssrf-guard.js'
 import { redactUrl, logTaskError, logTaskProgress, logTaskSuccess } from '../utils/task-logger.js'
@@ -27,9 +27,10 @@ function normalizeTemperature(v: any): number | null {
   return n
 }
 
-/** 把 settings JSON 中的 temperature 透出为顶层字段，并对 api_key 执行全链路脱敏 */
+/** 把 settings JSON 中的 temperature / ComfyUI 工作流透出为顶层字段，并对 api_key 执行全链路脱敏 */
 function withParsedFields(r: any) {
   const hasApiKey = Boolean(String(r.apiKey || '').trim())
+  const comfy = parseConfigComfySettings(r.settings)
   return {
     ...toSnakeCase(r),
     api_key: '',
@@ -38,6 +39,44 @@ function withParsedFields(r: any) {
     is_firemux: isFiremuxBaseUrl(r.baseUrl),
     model: r.model ? JSON.parse(r.model) : [],
     temperature: parseConfigTemperature(r.settings),
+    comfy_workflow: comfy.workflow || '',
+    comfy_workflow_name: comfy.workflowName || '',
+    comfy_megapixels: comfy.megapixels ?? 0.7,
+  }
+}
+
+/** 将请求体中的 ComfyUI 工作流配置合并进 settings；非法 JSON 直接抛错 */
+function applyComfySettings(body: any, settings: Record<string, any>) {
+  if ('comfy_workflow' in body) {
+    const workflow = String(body.comfy_workflow || '').trim()
+    if (!workflow) {
+      delete settings.comfy_workflow
+    } else {
+      let parsed: any
+      try {
+        parsed = JSON.parse(workflow)
+      } catch {
+        throw new Error('工作流 JSON 解析失败，请粘贴 ComfyUI「导出（API）」格式的 JSON')
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('工作流必须是 API 格式的节点对象（键为节点 ID）')
+      }
+      settings.comfy_workflow = workflow
+    }
+  }
+  if ('comfy_workflow_name' in body) {
+    const name = String(body.comfy_workflow_name || '').trim()
+    if (name) settings.comfy_workflow_name = name
+    else delete settings.comfy_workflow_name
+  }
+  if ('comfy_megapixels' in body) {
+    if (body.comfy_megapixels === null || body.comfy_megapixels === '') {
+      delete settings.comfy_megapixels
+    } else {
+      const mp = Number(body.comfy_megapixels)
+      if (!Number.isFinite(mp) || mp <= 0 || mp > 16) throw new Error('画布像素量须为 0 到 16 之间的数字')
+      settings.comfy_megapixels = mp
+    }
   }
 }
 
@@ -145,6 +184,16 @@ function buildProbe(serviceType: string, provider: string, baseUrl: string, mode
     }
   }
 
+  if (p === 'comfyui') {
+    // ComfyUI 无需鉴权，探 /system_stats 验证服务与工作流引擎可达
+    return {
+      method: 'GET',
+      url: joinProviderUrl(baseUrl, '', '/system_stats'),
+      headers: {},
+      body: undefined,
+    }
+  }
+
   return {
     method: 'GET',
     url: joinProviderUrl(baseUrl, '', m ? `/${m}` : '/'),
@@ -185,6 +234,14 @@ app.post('/', async (c) => {
     }
   }
 
+  const settings: Record<string, any> = {}
+  if (temperature !== null) settings.temperature = temperature
+  try {
+    applyComfySettings(body, settings)
+  } catch (err: any) {
+    return badRequest(c, err.message || 'ComfyUI 工作流配置无效')
+  }
+
   let resolvedApiKey = String(body.api_key || '').trim()
   if (!resolvedApiKey && body.reuse_key_from_config_id) {
     const [donor] = await db.select().from(schema.aiServiceConfigs)
@@ -203,7 +260,7 @@ app.post('/', async (c) => {
     model: JSON.stringify(body.model || []),
     priority: body.priority || 0,
     isActive: true,
-    settings: temperature !== null ? JSON.stringify({ temperature }) : null,
+    settings: Object.keys(settings).length ? JSON.stringify(settings) : null,
     createdAt: ts,
     updatedAt: ts,
   })
@@ -345,18 +402,29 @@ app.put('/:id', async (c) => {
   if ('model' in body) updates.model = JSON.stringify(body.model)
   if ('priority' in body) updates.priority = body.priority
   if ('is_active' in body) updates.isActive = body.is_active
-  if ('temperature' in body) {
-    let temperature: number | null
-    try {
-      temperature = normalizeTemperature(body.temperature)
-    } catch {
-      return badRequest(c, 'temperature 须为 0 到 2 之间的数字')
-    }
-    // 与已有 settings 合并，清空的 temperature 从 JSON 中移除
+  const settingsTouched = 'temperature' in body
+    || 'comfy_workflow' in body
+    || 'comfy_workflow_name' in body
+    || 'comfy_megapixels' in body
+  if (settingsTouched) {
+    // 与已有 settings 合并，逐项设置或清空
     let settings: Record<string, any> = {}
     try { settings = existing.settings ? JSON.parse(existing.settings) : {} } catch { settings = {} }
-    if (temperature === null) delete settings.temperature
-    else settings.temperature = temperature
+    if ('temperature' in body) {
+      let temperature: number | null
+      try {
+        temperature = normalizeTemperature(body.temperature)
+      } catch {
+        return badRequest(c, 'temperature 须为 0 到 2 之间的数字')
+      }
+      if (temperature === null) delete settings.temperature
+      else settings.temperature = temperature
+    }
+    try {
+      applyComfySettings(body, settings)
+    } catch (err: any) {
+      return badRequest(c, err.message || 'ComfyUI 工作流配置无效')
+    }
     updates.settings = Object.keys(settings).length ? JSON.stringify(settings) : null
   }
 

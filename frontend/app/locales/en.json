@@ -425,7 +425,20 @@
       "reachable": "Endpoint responded",
       "unreachable": "Endpoint failed the test",
       "providerRequired": "Select a provider",
-      "tempInvalid": "Temperature must be a number between 0 and 2"
+      "tempInvalid": "Temperature must be a number between 0 and 2",
+      "comfyWorkflow": "Workflow JSON",
+      "comfyWorkflowNamePlaceholder": "Workflow name (display only)",
+      "comfyImport": "Import JSON",
+      "comfyFormat": "Format",
+      "comfyImportOk": "Workflow imported",
+      "comfyFormatted": "JSON formatted",
+      "comfyInvalidJson": "Invalid workflow JSON",
+      "comfyWorkflowRequired": "Please import or paste the workflow JSON",
+      "comfyWorkflowHint": "Placeholders: ${prompt}, ${image_1}…${image_9}, ${video_1}…${video_3}, ${audio_1}…${audio_3}, ${width}, ${height}, ${duration}, ${seed}. Unused image/video/audio slots are removed automatically (reference videos use the file field of LoadVideo). MiniMax H3 workflows convert @图片N and 音色参考音频N to <Picture N> and <Audio N>; other workflows keep only the character names.",
+      "comfyWorkflowPlaceholder": "Paste the ComfyUI \"Export (API)\" JSON",
+      "comfyMegapixels": "Canvas megapixels (MP)",
+      "comfyMegapixelsHint": "Width/height follow the project aspect ratio and are aligned to 32; default 0.7",
+      "comfyMegapixelsInvalid": "Megapixels must be a number between 0 and 16"
     },
     "styleDialog": {
       "editTitle": "Edit Style Preset",
