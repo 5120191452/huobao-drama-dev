@@ -54,7 +54,8 @@
   "layout": {
     "nav": {
       "projects": "프로젝트",
-      "settings": "설정"
+      "settings": "설정",
+      "videoStudio": "비디오 스튜디오"
     },
     "banner": {
       "missing": "{types} 모델이 아직 설정되지 않아 AI 기능을 사용할 수 없습니다",
@@ -1000,5 +1001,48 @@
         "desc": "이 \"?\" 버튼으로 이 페이지의 가이드를 다시 재생할 수 있습니다. 즐거운 제작 되세요!"
       }
     }
+  },
+  "videoStudio": {
+    "title": "비디오 스튜디오",
+    "subtitle": "참고 소재를 업로드하고 설정된 비디오 모델을 선택해 짧은 클립을 생성하세요",
+    "configLabel": "서비스",
+    "modelLabel": "모델",
+    "loadingModels": "비디오 모델 불러오는 중…",
+    "noModelTitle": "사용 가능한 비디오 모델이 없습니다",
+    "noModelDesc": "먼저 설정 → AI 서비스에서 비디오 모델을 추가하고 활성화하세요",
+    "goSettings": "설정으로",
+    "promptLabel": "프롬프트",
+    "promptPlaceholder": "장면, 동작, 카메라, 분위기를 설명하세요. 예: 비 오는 밤거리, 우산을 쓴 소녀가 뒤돌아봄, 천천히 줌인…",
+    "refsTitle": "참고 소재",
+    "refsHint": "이미지 최대 9장, 비디오/오디오 각 최대 3개",
+    "refImage": "참고 이미지",
+    "refVideo": "참고 비디오",
+    "refAudio": "참고 오디오",
+    "add": "추가",
+    "remove": "삭제",
+    "refEmpty": "{type} 없음",
+    "limitReached": "{type}은(는) 최대 {n}개입니다",
+    "durationLabel": "길이",
+    "seconds": "초",
+    "aspectLabel": "화면 비율",
+    "audioLabel": "오디오 생성",
+    "generate": "비디오 생성",
+    "submitting": "제출 중…",
+    "generateHint": "첫 생성 시 모델 로딩으로 몇 분 걸릴 수 있습니다",
+    "resultTitle": "미리보기",
+    "statusProcessing": "생성 중",
+    "statusCompleted": "완료",
+    "statusFailed": "실패",
+    "resultEmpty": "아직 작품이 없습니다",
+    "resultEmptyDesc": "참고 소재를 업로드하거나 프롬프트를 입력한 뒤 비디오 생성을 클릭하세요",
+    "elapsed": "{s}초 대기",
+    "download": "다운로드",
+    "open": "원본 열기",
+    "historyTitle": "최근 작품",
+    "historyEmpty": "생성이 완료되면 여기에 표시됩니다",
+    "noPrompt": "프롬프트 없음",
+    "needInput": "프롬프트를 입력하거나 참고 소재를 업로드하세요",
+    "audioNeedsVisual": "참고 오디오에는 최소 1장의 이미지 또는 1개의 비디오가 필요합니다",
+    "modelRequired": "모델을 선택하세요"
   }
 }

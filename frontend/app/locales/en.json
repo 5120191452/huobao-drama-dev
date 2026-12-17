@@ -54,7 +54,8 @@
   "layout": {
     "nav": {
       "projects": "Projects",
-      "settings": "Settings"
+      "settings": "Settings",
+      "videoStudio": "Video Studio"
     },
     "banner": {
       "missing": "{types} model not configured yet. AI features are unavailable.",
@@ -1000,5 +1001,48 @@
         "desc": "Click this \"?\" button to replay this page's guide. Happy creating!"
       }
     }
+  },
+  "videoStudio": {
+    "title": "Video Studio",
+    "subtitle": "Upload reference materials, pick a configured video model, and generate a short clip",
+    "configLabel": "Service",
+    "modelLabel": "Model",
+    "loadingModels": "Loading video models…",
+    "noModelTitle": "No video model available",
+    "noModelDesc": "Add and enable a video model in Settings → AI Services first",
+    "goSettings": "Open settings",
+    "promptLabel": "Prompt",
+    "promptPlaceholder": "Describe the scene, action, camera and mood, e.g. rainy night street, a girl turns back under an umbrella, slow push-in…",
+    "refsTitle": "References",
+    "refsHint": "Up to 9 images, 3 videos and 3 audios",
+    "refImage": "Images",
+    "refVideo": "Videos",
+    "refAudio": "Audios",
+    "add": "Add",
+    "remove": "Remove",
+    "refEmpty": "No {type} yet",
+    "limitReached": "Up to {n} {type}",
+    "durationLabel": "Duration",
+    "seconds": "s",
+    "aspectLabel": "Aspect ratio",
+    "audioLabel": "Generate audio",
+    "generate": "Generate video",
+    "submitting": "Submitting…",
+    "generateHint": "The first run loads the model and may take a few minutes",
+    "resultTitle": "Preview",
+    "statusProcessing": "Generating",
+    "statusCompleted": "Completed",
+    "statusFailed": "Failed",
+    "resultEmpty": "No clip yet",
+    "resultEmptyDesc": "Upload references or write a prompt, then click Generate video",
+    "elapsed": "Waiting {s}s",
+    "download": "Download",
+    "open": "Open file",
+    "historyTitle": "Recent clips",
+    "historyEmpty": "Finished clips will appear here",
+    "noPrompt": "No prompt",
+    "needInput": "Write a prompt or upload reference materials",
+    "audioNeedsVisual": "Reference audio requires at least one reference image or video",
+    "modelRequired": "Select a model"
   }
 }

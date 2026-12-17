@@ -22,6 +22,14 @@
           <span>{{ t('layout.nav.projects') }}</span>
         </NuxtLink>
         <NuxtLink
+          to="/video-studio"
+          class="nav-link"
+          :class="{ active: route.path === '/video-studio' }"
+        >
+          <Clapperboard :size="15" :stroke-width="1.9" />
+          <span>{{ t('layout.nav.videoStudio') }}</span>
+        </NuxtLink>
+        <NuxtLink
           to="/settings"
           class="nav-link"
           :class="{ active: route.path === '/settings' }"
@@ -62,7 +70,7 @@
 </template>
 
 <script setup>
-import { LayoutGrid, Settings, TriangleAlert, Github } from 'lucide-vue-next'
+import { LayoutGrid, Clapperboard, Settings, TriangleAlert, Github } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { aiConfigAPI } from '~/composables/useApi'
 import brandLogo from '~/assets/brand-logo.png'

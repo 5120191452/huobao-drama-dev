@@ -54,7 +54,8 @@
   "layout": {
     "nav": {
       "projects": "项目",
-      "settings": "设置"
+      "settings": "设置",
+      "videoStudio": "视频创作"
     },
     "banner": {
       "missing": "尚未配置{types}模型,AI 功能无法使用",
@@ -1000,5 +1001,48 @@
         "desc": "点这个「?」按钮可重新播放本页引导。祝创作顺利！"
       }
     }
+  },
+  "videoStudio": {
+    "title": "视频创作台",
+    "subtitle": "上传参考素材，选择已配置的视频模型，直接生成短片片段",
+    "configLabel": "服务配置",
+    "modelLabel": "模型",
+    "loadingModels": "正在加载视频模型…",
+    "noModelTitle": "暂无可用的视频模型",
+    "noModelDesc": "请先在「设置 → AI 服务」中添加并启用视频模型",
+    "goSettings": "去配置",
+    "promptLabel": "提示词",
+    "promptPlaceholder": "描述画面、动作、镜头与氛围，例如：雨夜街头，女孩撑伞回眸，镜头缓慢推近…",
+    "refsTitle": "参考素材",
+    "refsHint": "图片最多 9 张，视频/音频各最多 3 条",
+    "refImage": "参考图",
+    "refVideo": "参考视频",
+    "refAudio": "参考音频",
+    "add": "添加",
+    "remove": "移除",
+    "refEmpty": "暂无{type}",
+    "limitReached": "{type}最多 {n} 个",
+    "durationLabel": "时长",
+    "seconds": "秒",
+    "aspectLabel": "画幅",
+    "audioLabel": "生成音频",
+    "generate": "生成视频",
+    "submitting": "提交中…",
+    "generateHint": "首次生成需要加载模型，可能需要等待数分钟",
+    "resultTitle": "作品预览",
+    "statusProcessing": "生成中",
+    "statusCompleted": "已完成",
+    "statusFailed": "生成失败",
+    "resultEmpty": "还没有作品",
+    "resultEmptyDesc": "上传参考素材并填写提示词，点击「生成视频」开始创作",
+    "elapsed": "已等待 {s} 秒",
+    "download": "下载",
+    "open": "打开原文件",
+    "historyTitle": "最近作品",
+    "historyEmpty": "生成完成后会显示在这里",
+    "noPrompt": "未填写提示词",
+    "needInput": "请填写提示词或上传参考素材",
+    "audioNeedsVisual": "参考音频需要同时提供至少 1 张参考图或 1 段参考视频",
+    "modelRequired": "请选择模型"
   }
 }

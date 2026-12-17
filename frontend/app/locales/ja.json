@@ -54,7 +54,8 @@
   "layout": {
     "nav": {
       "projects": "プロジェクト",
-      "settings": "設定"
+      "settings": "設定",
+      "videoStudio": "動画スタジオ"
     },
     "banner": {
       "missing": "{types}モデルが未設定のため、AI 機能は使用できません",
@@ -1000,5 +1001,48 @@
         "desc": "この「?」ボタンでこのページのガイドを再表示できます。良い制作を！"
       }
     }
+  },
+  "videoStudio": {
+    "title": "動画スタジオ",
+    "subtitle": "参考素材をアップロードし、設定済みの動画モデルを選んで短いクリップを生成",
+    "configLabel": "サービス",
+    "modelLabel": "モデル",
+    "loadingModels": "動画モデルを読み込み中…",
+    "noModelTitle": "利用できる動画モデルがありません",
+    "noModelDesc": "先に「設定 → AI サービス」で動画モデルを追加して有効にしてください",
+    "goSettings": "設定へ",
+    "promptLabel": "プロンプト",
+    "promptPlaceholder": "シーン・動作・カメラ・雰囲気を記述（例：雨の夜の街、傘をさした少女が振り返る、ゆっくり寄る）…",
+    "refsTitle": "参考素材",
+    "refsHint": "画像は最大9枚、動画・音声は各最大3件",
+    "refImage": "参考画像",
+    "refVideo": "参考動画",
+    "refAudio": "参考音声",
+    "add": "追加",
+    "remove": "削除",
+    "refEmpty": "{type}はまだありません",
+    "limitReached": "{type}は最大 {n} 件です",
+    "durationLabel": "長さ",
+    "seconds": "秒",
+    "aspectLabel": "アスペクト比",
+    "audioLabel": "音声を生成",
+    "generate": "動画を生成",
+    "submitting": "送信中…",
+    "generateHint": "初回はモデルの読み込みに数分かかる場合があります",
+    "resultTitle": "プレビュー",
+    "statusProcessing": "生成中",
+    "statusCompleted": "完了",
+    "statusFailed": "失敗",
+    "resultEmpty": "まだ作品がありません",
+    "resultEmptyDesc": "参考素材をアップロードするかプロンプトを入力して「動画を生成」を押してください",
+    "elapsed": "{s} 秒経過",
+    "download": "ダウンロード",
+    "open": "元ファイルを開く",
+    "historyTitle": "最近の作品",
+    "historyEmpty": "生成が完了するとここに表示されます",
+    "noPrompt": "プロンプトなし",
+    "needInput": "プロンプトを入力するか参考素材をアップロードしてください",
+    "audioNeedsVisual": "参考音声には少なくとも1枚の画像または1本の動画が必要です",
+    "modelRequired": "モデルを選択してください"
   }
 }
